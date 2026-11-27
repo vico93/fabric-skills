@@ -2,7 +2,7 @@
 
 ## Supported versions
 
-Only the latest release of fabric-skills receives fixes.
+Report problems with the Ornithe bundle against the `ornithe` branch of fabric-skills.
 
 ## Reporting a vulnerability
 
@@ -19,7 +19,7 @@ Relevant reports include, for example:
 
 ## How this repository protects secrets
 
-- The Fabric bundle itself needs no credentials; there is no `.env`.
+- The Ornithe skills bundle itself needs no credentials; there is no `.env`.
 - Publishing guidance in the skills only ever references tokens as GitHub Actions secrets
   (`${{ secrets.MODRINTH_TOKEN }}`), never as literal values or files.
 - `.gitignore` excludes `.env*`, key stores, private keys and local properties.

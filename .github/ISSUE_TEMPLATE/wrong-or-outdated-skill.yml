@@ -11,14 +11,14 @@ body:
     id: skill
     attributes:
       label: Skill or command
-      placeholder: fabric-networking, /fabric/port, ...
+      placeholder: ornithe-networking, /ornithe/port, ...
     validations:
       required: true
   - type: input
     id: versions
     attributes:
-      label: Minecraft / Fabric Loader / Fabric API versions
-      placeholder: "Minecraft 26.3, Loader 0.x.y, Fabric API 0.x.y+26.3"
+      label: Minecraft ID, game side, loader, Calamus generation and libraries
+      placeholder: "Minecraft b1.7.3 client, Fabric Loader ..., Gen 2, Feather build ..., OSL ..."
     validations:
       required: true
   - type: textarea
@@ -32,6 +32,6 @@ body:
     id: correct
     attributes:
       label: What is correct, and how you verified it
-      description: Link to docs, Fabric API source, or decompiled class/method for that version.
+      description: Link to Ornithe metadata, a versioned library source, or the Feather class/method for that target.
     validations:
       required: true

@@ -4,8 +4,8 @@
 
 ## How it was verified
 
-<!-- Minecraft / Fabric API version, and where you checked names: generated sources, Fabric API
-     source at a tag, docs.fabricmc.net page, or a build of examples/example-mod. -->
+<!-- Exact Minecraft ID, game side, loader, Calamus generation and Feather build. Link the
+     resolved OSL source/Ornithe metadata, named method descriptor or example build used. -->
 
 ## Checklist
 

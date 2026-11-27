@@ -7,7 +7,7 @@ Checks:
   - `description` is present and long enough to say WHEN to use the component
   - topic skills have a "## Common mistakes" section
   - the published commands and reviewer exist with their intended execution modes
-  - the bundle includes the repository license
+  - the bundle includes its supported Minecraft version list and the repository license
   - no obvious hardcoded secrets or personal paths
 
 Exit code 0 when everything passes, 1 otherwise. Requires PyYAML.
@@ -23,11 +23,15 @@ import yaml
 
 ROOT = Path(__file__).resolve().parent.parent
 BUNDLE = ROOT / ".opencode"
+SKILL_IDS = {
+    "ornithe-project-setup", "ornithe-mixins", "ornithe-client-rendering", "ornithe-networking",
+    "ornithe-config-and-keybinds", "ornithe-version-porting", "ornithe-crash-debugging", "ornithe-release",
+}
 WORKFLOW_FIELDS = {
-    "commands/fabric/new.md": {"agent": "build", "subagent": False},
-    "commands/fabric/port.md": {"agent": "build", "subagent": False},
-    "commands/fabric/check.md": {"agent": "plan", "subagent": True},
-    "agents/mixin-reviewer.md": {"mode": "subagent"},
+    "commands/ornithe/new.md": {"agent": "build", "subagent": False},
+    "commands/ornithe/port.md": {"agent": "build", "subagent": False},
+    "commands/ornithe/check.md": {"agent": "plan", "subagent": True},
+    "agents/ornithe-mixin-reviewer.md": {"mode": "subagent"},
 }
 NAME_RE = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
 FRONTMATTER_RE = re.compile(r"\A---\r?\n(.*?)\r?\n---\r?\n", re.S)
@@ -91,6 +95,21 @@ def check_secrets(path: Path, text: str, errors: list[str]) -> None:
             errors.append(f"{path}:{line}: possible {label}: {match.group(0)[:40]!r}")
 
 
+def check_game_versions(errors: list[str]) -> None:
+    path = BUNDLE / "skills/ornithe-project-setup/references/minecraft-versions.txt"
+    if not path.is_file():
+        errors.append(f"{path}: missing supported Minecraft version list")
+        return
+
+    versions = path.read_text(encoding="utf-8").splitlines()
+    if not versions or versions[0] != "1.14.4" or versions[-1] != "c0.0.12a_03-200018":
+        errors.append(f"{path}: expected selector order from 1.14.4 to c0.0.12a_03-200018")
+    if any(not version or version != version.strip() for version in versions):
+        errors.append(f"{path}: expected one exact game ID per line")
+    if len(versions) != len(set(versions)) or "latest" in versions:
+        errors.append(f"{path}: the selector list must not contain duplicates or the 'latest' alias")
+
+
 def main() -> int:
     errors: list[str] = []
     skill_files = sorted((BUNDLE / "skills").glob("*/SKILL.md"))
@@ -98,8 +117,8 @@ def main() -> int:
     agent_files = sorted((BUNDLE / "agents").rglob("*.md"))
     files = skill_files + command_files + agent_files
 
-    if not skill_files:
-        errors.append("no skills found under .opencode/skills/*/SKILL.md")
+    for missing in sorted(SKILL_IDS - {path.parent.name for path in skill_files}):
+        errors.append(f"missing .opencode/skills/{missing}/SKILL.md")
     for relative in WORKFLOW_FIELDS:
         if not (BUNDLE / relative).is_file():
             errors.append(f"missing .opencode/{relative}")
@@ -118,10 +137,11 @@ def main() -> int:
             if type(actual) is not type(expected) or actual != expected:
                 errors.append(f"{path}: expected `{key}` to be {expected!r}, got {actual!r}")
 
-    license_file = BUNDLE / "LICENSE.fabric-skills"
+    check_game_versions(errors)
+    license_file = BUNDLE / "LICENSE.ornithe-skills"
     repository_license = (ROOT / "LICENSE").read_text(encoding="utf-8")
     if not license_file.is_file() or license_file.read_text(encoding="utf-8") != repository_license:
-        errors.append(".opencode/LICENSE.fabric-skills must be a copy of LICENSE")
+        errors.append(".opencode/LICENSE.ornithe-skills must be a copy of LICENSE")
 
     for error in errors:
         print(f"ERROR {error}")

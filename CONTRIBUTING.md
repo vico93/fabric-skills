@@ -1,14 +1,16 @@
-# Contributing to fabric-skills
+# Contributing to Ornithe skills for OpenCode
 
-Thanks for helping make AI agents better at Fabric modding. The most valuable contributions are
-**corrections**: Fabric and Minecraft rename things every release, and a skill that teaches a
-stale name is worse than no skill.
+Contributions to the `ornithe` branch should identify the exact Minecraft ID, game side,
+loader, Calamus generation and Feather build behind a correction.
 
 ## Ground rules
 
-1. **No hardcoded versions to copy.** Skills tell the agent where to look versions up
-   (fabricmc.net/develop, meta.fabricmc.net, Modrinth). Version numbers may appear only as
-   examples of *format* or of *which era an API belongs to* (e.g. "renamed in 26.1").
+1. **Look up dependency versions.** Skills tell the agent where to look versions up
+   ([Develop](https://ornithemc.net/develop/) and [Ornithe Meta](https://meta.ornithemc.net/)).
+   Label concrete examples with their verified target. Pin versions in the buildable fixture.
+   The [supported game IDs](.opencode/skills/ornithe-project-setup/references/minecraft-versions.txt)
+   are the `option` values of Develop's `version-list` datalist, one per line in selector order.
+   Preserve capitalization, spaces, punctuation and build suffixes when updating the list.
 2. **Verify every code example** against real sources for the version it claims (see below).
    If you can't verify something, say so in the text ("check the exact name in your sources").
 3. **Explain how to detect** which API applies when it differs between versions.
@@ -20,9 +22,9 @@ stale name is worse than no skill.
 
 ```
 .opencode/skills/<topic>/SKILL.md   topic skills (loaded when relevant)
-.opencode/commands/fabric/*.md      /fabric/new, /fabric/port and /fabric/check
-.opencode/agents/mixin-reviewer.md  mixin review subagent
-.opencode/LICENSE.fabric-skills     license shipped with the bundle
+.opencode/commands/ornithe/*.md     /ornithe/new, /ornithe/port and /ornithe/check
+.opencode/agents/ornithe-mixin-reviewer.md  read-only mixin review subagent
+.opencode/LICENSE.ornithe-skills    license shipped with the bundle
 examples/example-mod/               a mod that must always build
 scripts/validate_skills.py          frontmatter + hygiene checks (run in CI)
 .githooks/pre-commit                local secret guard
@@ -32,7 +34,7 @@ scripts/validate_skills.py          frontmatter + hygiene checks (run in CI)
 
 ```markdown
 ---
-name: fabric-something            # must equal the directory name, kebab-case
+name: ornithe-something           # must equal the directory name, kebab-case
 description: What it covers. Use when <concrete situations that should trigger it>.
 ---
 
@@ -46,26 +48,27 @@ Concrete instructions with correct, minimal code.
 ```
 
 The `description` is what OpenCode reads to decide whether to load the skill. Name the situations
-and keywords a user would actually type ("HUD", "crash", "packet", "port to 26.3").
+and keywords a user would actually type ("HUD", "crash", "packet", "port to b1.7.3").
 
 Edit the files in `.opencode/` directly. For a slash command, put the prompt in the Markdown
 body and use `$ARGUMENTS` for user input. The path under `commands/` determines its name:
-`commands/fabric/new.md` becomes `/fabric/new`.
+`commands/ornithe/new.md` becomes `/ornithe/new`.
 
 ## Verifying code against real sources
 
-Use the example mod as a sandbox for the newest version:
+The example fixes one known combination: Minecraft 1.7.2, Fabric Loader and Calamus Gen 2.
 
 ```bash
 cd examples/example-mod
 ./gradlew genSources        # decompiled Minecraft for the version in gradle.properties
 ```
 
-The sources jars end up under `.gradle/loom-cache/minecraftMaven/`. Search them (or open the
-project in IntelliJ IDEA) for every vanilla class, method and descriptor you reference. For
-Fabric API names, check the module sources in https://github.com/FabricMC/fabric-api at the tag
-for that version. For older versions, change `gradle.properties` locally (do not commit) or use
-the version selector on https://docs.fabricmc.net.
+Open the generated sources in the IDE or inspect the named jar reported by Loom. Verify every
+vanilla class, method and descriptor against that build and side. For library APIs inspect the
+matching game variant of [OSL](https://github.com/OrnitheMC/ornithe-standard-libraries) or
+[OXL](https://github.com/OrnitheMC/ornithe-extended-libraries). For a different target use the
+appropriate template and set of mappings/patches; changing `minecraft_version` alone isn't a port.
+Do not commit or distribute decompiled game sources.
 
 ## Running the checks locally
 
@@ -76,7 +79,7 @@ python scripts/validate_skills.py          # skills, commands, reviewer and bund
 ```
 
 Open this checkout in OpenCode to try a change without publishing. For example,
-`/fabric/check examples/example-mod` audits the example mod. OpenCode picks up edits on
+`/ornithe/check examples/example-mod` audits the example mod. OpenCode picks up edits on
 save; use `/reload` to force a refresh.
 
 ## Enable the pre-commit hook (recommended)
@@ -94,7 +97,7 @@ the full history on every push and pull request.
 - One topic per PR. Explain *what was wrong* and *how you verified the fix* (version + source).
 - Update `CHANGELOG.md` under `## [Unreleased]`.
 - If you change the example mod, it must still pass `./gradlew build`.
-- Commit messages: imperative mood, e.g. `fix(networking): use clientboundPlay on 26.1+`.
+- Commit messages: imperative mood, e.g. `fix(networking): check OSL channel readiness`.
 
 ## Code of conduct
 

@@ -1,0 +1,14 @@
+{
+	"required": true,
+	"package": "com.example.examplemod.client.mixin",
+	"compatibilityLevel": "JAVA_8",
+	"client": [
+		"GameGuiMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	},
+	"overwrites": {
+		"requireAnnotations": true
+	}
+}

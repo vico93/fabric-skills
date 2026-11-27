@@ -2,7 +2,7 @@ name: Build example mod
 
 on:
   push:
-    branches: [main]
+    branches: [main, ornithe]
     paths:
       - "examples/example-mod/**"
       - ".github/workflows/build-example.yml"
@@ -25,7 +25,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - name: Set up JDK
+      - name: Set up Gradle JDK (the mod targets Java 8)
         uses: actions/setup-java@b843ebf9b913146b38da2eaa7aeddf76074ae1ad # v6.1.0
         with:
           distribution: microsoft
@@ -37,9 +37,34 @@ jobs:
       - name: Build
         run: ./gradlew build --stacktrace
 
+      - name: Verify runtime jar
+        id: runtime
+        shell: python
+        run: |
+          import json
+          import os
+          from pathlib import Path
+          from zipfile import ZipFile
+
+          jar, = (path for path in Path("build/libs").glob("*.jar")
+                  if not path.name.endswith(("-sources.jar", "-dev.jar", "-javadoc.jar")))
+          with ZipFile(jar) as archive:
+              manifest = archive.read("META-INF/MANIFEST.MF").decode().splitlines()
+              assert "Calamus-Generation: 2" in manifest, "Unexpected intermediary generation"
+              assert "Fabric-Mapping-Namespace: intermediary" in manifest, "Expected a remapped jar"
+              mod = json.loads(archive.read("fabric.mod.json"))
+              for entry in mod["entrypoints"]["client-init"]:
+                  archive.getinfo(entry.replace(".", "/") + ".class")
+              for config in mod["mixins"]:
+                  mixins = json.loads(archive.read(config["config"]))
+                  for name in mixins["client"]:
+                      archive.getinfo((mixins["package"] + "." + name).replace(".", "/") + ".class")
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
+              print(f"jar=examples/example-mod/{jar.as_posix()}", file=output)
+
       - name: Upload jar
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: example-mod
-          path: examples/example-mod/build/libs/*.jar
+          path: ${{ steps.runtime.outputs.jar }}
           if-no-files-found: error

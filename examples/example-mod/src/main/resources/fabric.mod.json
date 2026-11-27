@@ -3,16 +3,16 @@
 	"id": "examplemod",
 	"version": "${version}",
 	"name": "Example Mod",
-	"description": "Minimal client-side Fabric mod: a toggleable HUD element, a key binding, one mixin and a JSON config.",
+	"description": "Coordinates HUD for Minecraft 1.7.2 on Ornithe (Fabric Loader, Calamus Gen 2). Press H to toggle it.",
 	"authors": ["fabric-skills contributors"],
 	"contact": {
-		"sources": "https://github.com/vvs1off/fabric-skills"
+		"sources": "https://github.com/vico93/fabric-skills/tree/ornithe/examples/example-mod"
 	},
 	"license": "MIT",
 	"icon": "assets/examplemod/icon.png",
 	"environment": "client",
 	"entrypoints": {
-		"client": ["com.example.examplemod.client.ExampleModClient"]
+		"client-init": ["com.example.examplemod.client.ExampleModClient"]
 	},
 	"mixins": [
 		{
@@ -22,8 +22,11 @@
 	],
 	"depends": {
 		"fabricloader": ">=0.20.1",
-		"minecraft": "~26.3",
-		"java": ">=25",
-		"fabric-api": ">=0.165.0"
+		"minecraft": "1.7.2",
+		"java": ">=8",
+		"osl-entrypoints": ">=0.6.1",
+		"osl-keybinds": ">=0.3.0",
+		"osl-lifecycle-events": ">=0.6.1",
+		"osl-resource-loader": ">=0.8.0"
 	}
 }

@@ -8,9 +8,14 @@ project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Changed
 
-- This fork ships its eight Fabric skills and `mixin-reviewer` directly in `.opencode/`.
-  Copy that directory into a mod project to install. The workflows are now OpenCode
-  commands: `/fabric/new`, `/fabric/port` and `/fabric/check`.
+- The `ornithe` branch builds on the OpenCode conversion and ships eight `ornithe-*` skills,
+  `/ornithe/new`, `/ornithe/port`, `/ornithe/check`, and the `ornithe-mixin-reviewer` agent.
+  Workflows resolve the actual game, loader, Calamus generation, mappings and game sides.
+- New projects and ports validate the requested game ID against the bundled Ornithe selector
+  list (`c0.0.12a_03-200018` through `1.14.4`) and ask again for unsupported IDs. An explicit
+  `latest` selects `1.14.4`; there is no default Minecraft version.
+- Ported the example HUD mod to Minecraft 1.7.2, Fabric Loader, Calamus Gen 2 and OSL;
+  CI checks the portable bundle and builds the remapped example on this branch.
 
 ## [0.1.0] - 2026-11-01
 
@@ -29,5 +34,5 @@ project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   mixin and JSON config.
 - CI: example mod build, skill validation and gitleaks secret scanning; local pre-commit hook.
 
-[Unreleased]: https://github.com/vico93/fabric-skills/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/vico93/fabric-skills/compare/v0.1.0...ornithe
 [0.1.0]: https://github.com/vvs1off/fabric-skills/releases/tag/v0.1.0
