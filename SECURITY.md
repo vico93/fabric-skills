@@ -12,14 +12,14 @@ vulnerability**. You should get a first response within 7 days.
 
 Relevant reports include, for example:
 
-- a skill, command or agent that instructs Claude to run unsafe commands, leak credentials,
+- a skill, command or agent that instructs OpenCode to run unsafe commands, leak credentials,
   or weaken a project's security (e.g. disabling secret handling in release workflows);
 - a secret accidentally committed to this repository;
 - a supply-chain risk in the CI workflows (unpinned actions, unverified downloads).
 
 ## How this repository protects secrets
 
-- No credentials are needed to use or develop the plugin; there is no `.env`.
+- The Fabric bundle itself needs no credentials; there is no `.env`.
 - Publishing guidance in the skills only ever references tokens as GitHub Actions secrets
   (`${{ secrets.MODRINTH_TOKEN }}`), never as literal values or files.
 - `.gitignore` excludes `.env*`, key stores, private keys and local properties.

@@ -10,7 +10,6 @@
 ## Checklist
 
 - [ ] `python scripts/validate_skills.py` passes
-- [ ] `claude plugin validate .` passes
 - [ ] The example mod still builds (`cd examples/example-mod && ./gradlew build`), if touched
 - [ ] No hardcoded versions to copy; version-dependent APIs explain how to detect the right one
 - [ ] Topic skills keep their `## Common mistakes` section

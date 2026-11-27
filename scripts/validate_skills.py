@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
-"""Validate every skills/*/SKILL.md and agents/*.md in this plugin.
+"""Validate the portable OpenCode bundle in .opencode/.
 
 Checks:
-  - the file starts with YAML frontmatter that parses
-  - `name` matches the directory (skills) or file name (agents), kebab-case
+  - Markdown definitions start with valid YAML frontmatter and have a prompt body
+  - each topic skill's `name` matches its kebab-case directory
   - `description` is present and long enough to say WHEN to use the component
-  - topic skills (not user-invoked commands) have a "## Common mistakes" section
+  - topic skills have a "## Common mistakes" section
+  - the published commands and reviewer exist with their intended execution modes
+  - the bundle includes the repository license
   - no obvious hardcoded secrets or personal paths
 
 Exit code 0 when everything passes, 1 otherwise. Requires PyYAML.
@@ -20,6 +22,13 @@ from pathlib import Path
 import yaml
 
 ROOT = Path(__file__).resolve().parent.parent
+BUNDLE = ROOT / ".opencode"
+WORKFLOW_FIELDS = {
+    "commands/fabric/new.md": {"agent": "build", "subagent": False},
+    "commands/fabric/port.md": {"agent": "build", "subagent": False},
+    "commands/fabric/check.md": {"agent": "plan", "subagent": True},
+    "agents/mixin-reviewer.md": {"mode": "subagent"},
+}
 NAME_RE = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
 FRONTMATTER_RE = re.compile(r"\A---\r?\n(.*?)\r?\n---\r?\n", re.S)
 MIN_DESCRIPTION = 40
@@ -48,18 +57,24 @@ def parse_frontmatter(path: Path, errors: list[str]) -> tuple[dict | None, str]:
     if not isinstance(data, dict):
         errors.append(f"{path}: frontmatter must be a mapping")
         return None, text
+    if not text[match.end():].strip():
+        errors.append(f"{path}: empty Markdown body")
     return data, text
 
 
-def check_common(path: Path, data: dict, expected_name: str, errors: list[str]) -> None:
+def check_skill(path: Path, data: dict, text: str, errors: list[str]) -> None:
     name = data.get("name")
     if name is None:
         errors.append(f"{path}: missing `name`")
-    elif not isinstance(name, str) or not NAME_RE.match(name):
+    elif not isinstance(name, str) or not NAME_RE.fullmatch(name):
         errors.append(f"{path}: `name` must be kebab-case, got {name!r}")
-    elif name != expected_name:
-        errors.append(f"{path}: `name` is {name!r} but should match {expected_name!r}")
+    elif name != path.parent.name:
+        errors.append(f"{path}: `name` is {name!r} but should match {path.parent.name!r}")
+    if "## Common mistakes" not in text:
+        errors.append(f"{path}: topic skills must have a '## Common mistakes' section")
 
+
+def check_description(path: Path, data: dict, errors: list[str]) -> None:
     description = data.get("description")
     if not isinstance(description, str) or not description.strip():
         errors.append(f"{path}: missing `description`")
@@ -78,38 +93,47 @@ def check_secrets(path: Path, text: str, errors: list[str]) -> None:
 
 def main() -> int:
     errors: list[str] = []
-    skill_files = sorted((ROOT / "skills").glob("*/SKILL.md"))
-    agent_files = sorted((ROOT / "agents").glob("*.md"))
+    skill_files = sorted((BUNDLE / "skills").glob("*/SKILL.md"))
+    command_files = sorted((BUNDLE / "commands").rglob("*.md"))
+    agent_files = sorted((BUNDLE / "agents").rglob("*.md"))
+    files = skill_files + command_files + agent_files
 
     if not skill_files:
-        errors.append("no skills found under skills/*/SKILL.md")
+        errors.append("no skills found under .opencode/skills/*/SKILL.md")
+    for relative in WORKFLOW_FIELDS:
+        if not (BUNDLE / relative).is_file():
+            errors.append(f"missing .opencode/{relative}")
 
-    for path in skill_files:
+    for path in files:
         data, text = parse_frontmatter(path, errors)
+        check_secrets(path, text, errors)
         if data is None:
             continue
-        check_common(path, data, path.parent.name, errors)
-        user_invoked = data.get("disable-model-invocation") is True
-        if not user_invoked and "## Common mistakes" not in text:
-            errors.append(f"{path}: topic skills must have a '## Common mistakes' section")
-        check_secrets(path, text, errors)
+        check_description(path, data, errors)
+        if path in skill_files:
+            check_skill(path, data, text, errors)
+        required_fields = WORKFLOW_FIELDS.get(path.relative_to(BUNDLE).as_posix(), {})
+        for key, expected in required_fields.items():
+            actual = data.get(key)
+            if type(actual) is not type(expected) or actual != expected:
+                errors.append(f"{path}: expected `{key}` to be {expected!r}, got {actual!r}")
 
-    for path in agent_files:
-        data, text = parse_frontmatter(path, errors)
-        if data is None:
-            continue
-        check_common(path, data, path.stem, errors)
-        check_secrets(path, text, errors)
+    license_file = BUNDLE / "LICENSE.fabric-skills"
+    repository_license = (ROOT / "LICENSE").read_text(encoding="utf-8")
+    if not license_file.is_file() or license_file.read_text(encoding="utf-8") != repository_license:
+        errors.append(".opencode/LICENSE.fabric-skills must be a copy of LICENSE")
 
     for error in errors:
         print(f"ERROR {error}")
 
-    total = len(skill_files) + len(agent_files)
     if errors:
-        print(f"\n{len(errors)} problem(s) in {total} file(s).")
+        print(f"\n{len(errors)} problem(s) validating the OpenCode bundle.")
         return 1
 
-    print(f"OK: {len(skill_files)} skill(s) and {len(agent_files)} agent(s) are valid.")
+    print(
+        f"OK: {len(skill_files)} skill(s), {len(command_files)} command(s), "
+        f"{len(agent_files)} agent(s), and license are valid."
+    )
     return 0
 
 

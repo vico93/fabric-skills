@@ -1,11 +1,17 @@
 ---
-name: new
-description: Scaffold a new Minecraft Fabric mod project (asks for name, mod id, Minecraft version and whether it is client-only, then generates a project that builds).
-argument-hint: "[mod name]"
-disable-model-invocation: true
+description: "Scaffold a new Minecraft Fabric mod project (asks for name, mod id, Minecraft version and whether it is client-only, then generates a project that builds)."
+agent: "build"
+subagent: false
 ---
 
-# /fabric-skills:new - scaffold a new Fabric mod
+# /fabric/new - scaffold a new Fabric mod
+
+Load each referenced Fabric skill with OpenCode's `skill` tool before applying its
+instructions. Resolve project paths from the mod project's root.
+
+Use commands appropriate to the current shell: `./gradlew` on Unix-like shells,
+or `.\gradlew.bat` in PowerShell on Windows. Prefer native file tools for reading
+and searching; translate shell examples in the skills when necessary.
 
 Create a new, buildable Fabric mod. Follow the `fabric-project-setup` skill for every file you
 write; this command only decides the order and asks the questions.

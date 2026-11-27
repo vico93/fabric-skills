@@ -19,14 +19,13 @@ stale name is worse than no skill.
 ## Repository layout
 
 ```
-.claude-plugin/plugin.json        plugin manifest
-.claude-plugin/marketplace.json   marketplace entry (source "./")
-skills/<topic>/SKILL.md           topic skills (model-invoked)
-skills/{new,port,check}/SKILL.md  slash commands (disable-model-invocation: true)
-agents/mixin-reviewer.md          subagent
-examples/example-mod/             a mod that must always build
-scripts/validate_skills.py        frontmatter + hygiene checks (run in CI)
-.githooks/pre-commit              local secret guard
+.opencode/skills/<topic>/SKILL.md   topic skills (loaded when relevant)
+.opencode/commands/fabric/*.md      /fabric/new, /fabric/port and /fabric/check
+.opencode/agents/mixin-reviewer.md  mixin review subagent
+.opencode/LICENSE.fabric-skills     license shipped with the bundle
+examples/example-mod/               a mod that must always build
+scripts/validate_skills.py          frontmatter + hygiene checks (run in CI)
+.githooks/pre-commit                local secret guard
 ```
 
 ## Skill format
@@ -46,10 +45,12 @@ Concrete instructions with correct, minimal code.
 - ...
 ```
 
-The `description` is what Claude reads to decide whether to load the skill. Name the situations
+The `description` is what OpenCode reads to decide whether to load the skill. Name the situations
 and keywords a user would actually type ("HUD", "crash", "packet", "port to 26.3").
 
-Slash commands are skills with `disable-model-invocation: true` and an `argument-hint`.
+Edit the files in `.opencode/` directly. For a slash command, put the prompt in the Markdown
+body and use `$ARGUMENTS` for user input. The path under `commands/` determines its name:
+`commands/fabric/new.md` becomes `/fabric/new`.
 
 ## Verifying code against real sources
 
@@ -70,19 +71,13 @@ the version selector on https://docs.fabricmc.net.
 
 ```bash
 python -m pip install pyyaml
-python scripts/validate_skills.py          # frontmatter, names, Common mistakes, secrets
-claude plugin validate .                   # official plugin/marketplace validation
+python scripts/validate_skills.py          # skills, commands, reviewer and bundled license
 (cd examples/example-mod && ./gradlew build)
 ```
 
-Try your change in Claude Code without publishing:
-
-```bash
-claude --plugin-dir .
-```
-
-or add the local folder as a marketplace: `/plugin marketplace add ./` then
-`/plugin install fabric-skills@fabric-skills`, and `/reload-plugins` after edits.
+Open this checkout in OpenCode to try a change without publishing. For example,
+`/fabric/check examples/example-mod` audits the example mod. OpenCode picks up edits on
+save; use `/reload` to force a refresh.
 
 ## Enable the pre-commit hook (recommended)
 

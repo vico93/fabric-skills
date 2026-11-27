@@ -5,7 +5,7 @@ body:
   - type: textarea
     id: problem
     attributes:
-      label: What do you want Claude to do better?
+      label: What do you want OpenCode to do better?
       description: Describe the modding task and where the agent currently goes wrong.
     validations:
       required: true

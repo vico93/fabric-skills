@@ -1,5 +1,5 @@
 name: Wrong or outdated skill content
-description: A skill taught Claude something that does not compile, crashes, or is outdated.
+description: A skill taught OpenCode something that does not compile, crashes, or is outdated.
 labels: ["skill-correction"]
 body:
   - type: markdown
@@ -11,7 +11,7 @@ body:
     id: skill
     attributes:
       label: Skill or command
-      placeholder: fabric-networking, /fabric-skills:port, ...
+      placeholder: fabric-networking, /fabric/port, ...
     validations:
       required: true
   - type: input
@@ -25,7 +25,7 @@ body:
     id: wrong
     attributes:
       label: What is wrong
-      description: Quote the part of the skill and what Claude produced because of it.
+      description: Quote the part of the skill and what OpenCode produced because of it.
     validations:
       required: true
   - type: textarea

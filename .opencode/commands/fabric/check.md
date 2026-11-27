@@ -1,11 +1,17 @@
 ---
-name: check
-description: Audit the current Fabric mod project (fabric.mod.json, build setup, dependencies, mixins, client/server separation, secrets) and output a prioritized report.
-argument-hint: "[path to mod project]"
-disable-model-invocation: true
+description: "Audit the current Fabric mod project (fabric.mod.json, build setup, dependencies, mixins, client/server separation, secrets) and output a prioritized report."
+agent: "plan"
+subagent: true
 ---
 
-# /fabric-skills:check - audit this Fabric mod
+# /fabric/check - audit this Fabric mod
+
+Load each referenced Fabric skill with OpenCode's `skill` tool before applying its
+instructions. Resolve project paths from the mod project's root.
+
+Use commands appropriate to the current shell: `./gradlew` on Unix-like shells,
+or `.\gradlew.bat` in PowerShell on Windows. Prefer native file tools for reading
+and searching; translate shell examples in the skills when necessary.
 
 Audit the Fabric mod in `$ARGUMENTS` (or the current directory if empty). **Read-only**: do not
 modify files. Produce a report; offer fixes afterwards.
@@ -71,15 +77,18 @@ Use the checklists from `fabric-project-setup`, `fabric-mixins`, `fabric-network
 - Release workflow (if any) uses `${{ secrets.* }}` only, minimal `permissions`, pinned actions.
 
 ### 7. Build
-- Run `./gradlew build` (this writes only to `build/`) and include the result. If it fails, put
-  the first error in the report.
+- Run the platform-appropriate Gradle wrapper's `build` task and include the result.
+  Gradle can write build outputs, project and user caches, and download dependencies;
+  the audit must not edit source or configuration files or run automatic fixes.
+- If shell access is denied or the user requested a zero-write audit, skip the build and
+  report `NOT RUN` with the reason. Otherwise, if it fails, report the first error.
 
 ## Report format
 
 ```
 # Fabric mod audit - <mod name> (<mod id>)
 Minecraft <v> | Loader <v> | Fabric API <v> | Loom <v> (<plugin id>) | Java <n> | Mappings <...>
-Build: PASS / FAIL (<first error>)
+Build: PASS / FAIL / NOT RUN (<first error or reason>)
 
 ## Critical (will crash or break)
 - [file:line] problem -> fix

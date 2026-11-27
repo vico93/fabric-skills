@@ -6,6 +6,12 @@ project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Changed
+
+- This fork ships its eight Fabric skills and `mixin-reviewer` directly in `.opencode/`.
+  Copy that directory into a mod project to install. The workflows are now OpenCode
+  commands: `/fabric/new`, `/fabric/port` and `/fabric/check`.
+
 ## [0.1.0] - 2026-11-01
 
 ### Added
@@ -23,5 +29,5 @@ project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   mixin and JSON config.
 - CI: example mod build, skill validation and gitleaks secret scanning; local pre-commit hook.
 
-[Unreleased]: https://github.com/vvs1off/fabric-skills/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/vico93/fabric-skills/compare/v0.1.0...HEAD
 [0.1.0]: https://github.com/vvs1off/fabric-skills/releases/tag/v0.1.0
