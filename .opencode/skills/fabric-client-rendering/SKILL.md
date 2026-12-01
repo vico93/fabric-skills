@@ -236,6 +236,10 @@ version and copy its structure; do not adapt a world-rendering snippet from anot
 
 For Fabric rendering APIs, HUD registration, GUI drawing classes and render-state changes, consult MCModding-MCP for version-matched Fabric docs, examples and signatures. Use Minecraft-Wiki-MCP only when the feature depends on vanilla rendering/gameplay behavior (for example, a block/entity property); it does not document Java rendering APIs. Verify all names against the project's generated sources and dependencies.
 
+## MCP research
+
+For Fabric rendering APIs, HUD registration, GUI drawing classes and render-state changes, consult MCModding-MCP for version-matched Fabric docs, examples and signatures. Use Minecraft-Wiki-MCP only when the feature depends on vanilla rendering/gameplay behavior (for example, a block/entity property); it does not document Java rendering APIs. Verify all names against the project's generated sources and dependencies.
+
 ## Common mistakes
 
 - Using `DrawContext`/`MatrixStack`/`TextRenderer` (Yarn) in a Mojang-named project, or
