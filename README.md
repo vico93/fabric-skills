@@ -2,7 +2,7 @@
 
 # fabric-skills for OpenCode
 
-**Eight skills, three commands and a mixin reviewer for Minecraft Fabric modding.**
+**Nine skills, three commands and a mixin reviewer for Minecraft Fabric modding.**
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Validate skills](https://github.com/vico93/fabric-skills/actions/workflows/validate-skills.yml/badge.svg)](https://github.com/vico93/fabric-skills/actions/workflows/validate-skills.yml)
@@ -59,6 +59,7 @@ on save, or you can use `/reload`.
 | [`fabric-version-porting`](.opencode/skills/fabric-version-porting/SKILL.md) | A step-by-step porting process, Yarn -> Mojang migration, where to read changelogs, rename tables for Fabric API and vanilla |
 | [`fabric-crash-debugging`](.opencode/skills/fabric-crash-debugging/SKILL.md) | Reading crash reports and `latest.log`, decoding Mixin errors, dependency resolution failures, client/server class-loading crashes, Gradle/Loom failures |
 | [`fabric-release`](.opencode/skills/fabric-release/SKILL.md) | SemVer + Minecraft build metadata, changelogs, reproducible jars, publishing to Modrinth / CurseForge / GitHub from Actions with tokens only in Secrets |
+| [`fabric-mcp-research`](.opencode/skills/fabric-mcp-research/SKILL.md) | Shared research workflow for MCModding-MCP (Fabric APIs, mappings, classes and examples) and Minecraft-Wiki-MCP (vanilla behavior), including evidence labels and missing snapshot/pre-release documentation fallback |
 
 ### Commands
 
@@ -184,6 +185,8 @@ Set up a GitHub Actions release that publishes to Modrinth when I push a tag.
 ```
 
 ## Which Minecraft versions?
+
+The shared `fabric-mcp-research` skill guides the agent to use the connected MCModding-MCP and Minecraft-Wiki-MCP servers for version-aware research, while checking actual project sources before treating an API as verified.
 
 The skills **never hardcode version numbers** for you to copy. They tell the agent to look up
 the current Minecraft, Fabric Loader, Loom and Fabric API versions on
