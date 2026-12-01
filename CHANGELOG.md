@@ -6,6 +6,11 @@ project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+
+- Shared `fabric-mcp-research` skill integrating MCModding-MCP for Fabric/API research and Minecraft-Wiki-MCP for vanilla behavior, with evidence labels and a fallback workflow for snapshots and pre-releases.
+- MCP research guidance in all topic skills, `/fabric` commands and contributor documentation.
+
 ### Changed
 
 - This fork ships its eight Fabric skills and `mixin-reviewer` directly in `.opencode/`.
