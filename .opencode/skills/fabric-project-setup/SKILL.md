@@ -338,6 +338,10 @@ After `genSources`, look up any vanilla class or method name in the generated so
 your IDE's "go to class") **before** writing code against it. Names you remember may be from
 another version or another mapping set.
 
+## MCP research
+
+Use MCModding-MCP when checking Fabric Loader/API concepts, Loom-era guidance, entrypoint patterns and version-specific project examples. Verify plugin IDs and dependency coordinates against official version metadata and the project's actual Gradle resolution. Minecraft-Wiki-MCP is not a build-system or Java API reference; consult it only for vanilla content requirements in the mod being scaffolded.
+
 ## Common mistakes
 
 - Copying a 1.20/1.21 Yarn tutorial into a 26.x project (`MinecraftClient`, `DrawContext`,
