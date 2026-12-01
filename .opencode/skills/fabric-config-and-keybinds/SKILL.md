@@ -249,6 +249,14 @@ server enforces must be read **on the server** from the server's config; if the 
 to know them, send them with a payload (see `fabric-networking`). Never let a client config
 value decide a gameplay outcome on the server.
 
+## MCP research
+
+Before using key mapping, input, config integration or Mod Menu APIs, consult MCModding-MCP for the project's exact Minecraft/Fabric version and verify the signatures in the resolved dependencies. Use Minecraft-Wiki-MCP only if a setting depends on vanilla gameplay semantics, not for Java API details.
+
+## MCP research
+
+Before using key mapping, input, config integration or Mod Menu APIs, consult MCModding-MCP for the project's exact Minecraft/Fabric version and verify the signatures in the resolved dependencies. Use Minecraft-Wiki-MCP only if a setting depends on vanilla gameplay semantics, not for Java API details.
+
 ## Common mistakes
 
 - Using `KeyBindingHelper`/`KeyBinding`/`wasPressed()` on 26.1+, or `KeyMappingHelper` on

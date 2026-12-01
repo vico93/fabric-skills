@@ -21,6 +21,10 @@ unavailable or not authorized, report the affected targets as not verified.
 Translate shell examples to the current platform, using `.\gradlew.bat` in
 PowerShell on Windows instead of `./gradlew`.
 
+## Research sources
+
+Use the shared `fabric-mcp-research` skill when investigating unfamiliar Minecraft/Fabric targets. Consult MCModding-MCP for version-matched class details, mappings and method signatures, then verify the exact target and descriptor in the project's generated sources. Use Minecraft-Wiki-MCP only to understand vanilla behavior; it cannot validate Java APIs or Mixin targets. If target-version documentation is missing, follow the shared skill's snapshot/pre-release fallback and label unverified conclusions explicitly.
+
 ## Gather context first
 
 1. Find the mixin configs: `fabric.mod.json` (`"mixins"` array) and the `*.mixins.json` files

@@ -9,6 +9,8 @@ subagent: false
 Load each referenced Fabric skill with OpenCode's `skill` tool before applying its
 instructions. Resolve project paths from the mod project's root.
 
+Also load `fabric-mcp-research` before researching Minecraft/Fabric APIs or vanilla behavior. Follow its source-selection, version-checking and evidence-label rules; do not rely on model memory for version-sensitive APIs.
+
 Use commands appropriate to the current shell: `./gradlew` on Unix-like shells,
 or `.\gradlew.bat` in PowerShell on Windows. Prefer native file tools for reading
 and searching; translate shell examples in the skills when necessary.

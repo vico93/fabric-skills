@@ -52,6 +52,15 @@ Edit the files in `.opencode/` directly. For a slash command, put the prompt in 
 body and use `$ARGUMENTS` for user input. The path under `commands/` determines its name:
 `commands/fabric/new.md` becomes `/fabric/new`.
 
+## Minecraft research MCPs
+
+The OpenCode bundle includes `fabric-mcp-research`, a shared research protocol for two MCP servers that are expected to be connected in the intended development environment:
+
+- **MCModding-MCP** for Fabric documentation, version-specific examples, mappings, Minecraft classes/method signatures and existing mod implementations.
+- **Minecraft-Wiki-MCP** for vanilla gameplay behavior and reference information such as blocks, items, entities, recipes, structures and mechanics. It is not a Java/Fabric API reference.
+
+When contributing, keep these responsibilities distinct. An empty MCP search is not evidence that an API does not exist, especially for snapshots and pre-releases. Prefer version-matched official documentation, then inspect the actual target dependencies and generated sources. Label uncertain findings as `INFERRED`, `UNVERIFIED` or `BLOCKED`; do not present them as verified. The shared skill documents the expected research workflow and fallback procedure.
+
 ## Verifying code against real sources
 
 Use the example mod as a sandbox for the newest version:
