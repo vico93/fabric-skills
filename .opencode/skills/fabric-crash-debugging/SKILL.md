@@ -144,6 +144,10 @@ Run with `--stacktrace` (or `--info`) to get the real cause of a Gradle failure.
    `LOGGER.debug` with the values involved.
 4. Write down the root cause before changing code, and make the smallest fix.
 
+## MCP research
+
+When a crash involves an unfamiliar Minecraft/Fabric class, method, mapping or signature, use MCModding-MCP to inspect the relevant docs and class details, then verify against the project's resolved jars/generated sources. Use Minecraft-Wiki-MCP only to clarify the underlying vanilla mechanic. An MCP search result alone does not prove the runtime cause; correlate it with the stack trace and reproduce or test when possible.
+
 ## Common mistakes
 
 - Reading only the bottom of the stack trace.
