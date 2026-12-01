@@ -232,6 +232,10 @@ Drawing in the 3D world (outlines, boxes, lines) uses `LevelRenderEvents` (26.1+
 rewrites the renderer. Read https://docs.fabricmc.net/develop/rendering/world for your exact
 version and copy its structure; do not adapt a world-rendering snippet from another version.
 
+## MCP research
+
+For Fabric rendering APIs, HUD registration, GUI drawing classes and render-state changes, consult MCModding-MCP for version-matched Fabric docs, examples and signatures. Use Minecraft-Wiki-MCP only when the feature depends on vanilla rendering/gameplay behavior (for example, a block/entity property); it does not document Java rendering APIs. Verify all names against the project's generated sources and dependencies.
+
 ## Common mistakes
 
 - Using `DrawContext`/`MatrixStack`/`TextRenderer` (Yarn) in a Mojang-named project, or
