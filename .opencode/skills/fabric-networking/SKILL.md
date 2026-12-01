@@ -201,6 +201,10 @@ Read the docs page for your version before using it - this area changed in sever
 
 Consult MCModding-MCP for the networking API generation, payload registration, codecs, receiver signatures and version-specific examples. Confirm the actual API in the project's resolved Fabric API sources. Minecraft-Wiki-MCP is generally not relevant to packet implementation; use it only when a payload represents or depends on a vanilla gameplay mechanic.
 
+## MCP research
+
+Consult MCModding-MCP for the networking API generation, payload registration, codecs, receiver signatures and version-specific examples. Confirm the actual API in the project's resolved Fabric API sources. Minecraft-Wiki-MCP is generally not relevant to packet implementation; use it only when a payload represents or depends on a vanilla gameplay mechanic.
+
 ## Common mistakes
 
 - Using the pre-1.20.5 `Identifier` + `PacketByteBuf` channel API on modern versions, or the
