@@ -151,6 +151,10 @@ may not.
 7. Verify the Modrinth / CurseForge / GitHub pages: correct file, game versions, loader, and
    dependencies; download and launch the published jar once.
 
+## MCP research
+
+When a release note or compatibility claim depends on a Minecraft mechanic, use Minecraft-Wiki-MCP for vanilla behavior and MCModding-MCP for Fabric implementation/API details. Do not infer compatibility from either MCP alone: check the actual dependency versions, build results and supported-version metadata before publishing claims.
+
 ## Common mistakes
 
 - Putting `modrinth.token=...` in `gradle.properties` (even "local" ones get committed) or
