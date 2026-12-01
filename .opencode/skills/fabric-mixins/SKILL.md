@@ -274,6 +274,10 @@ loom {
 - Error decoding (target not found, `InvalidInjectionException`, conflicting redirects): see
   the `fabric-crash-debugging` skill.
 
+## MCP research
+
+Before targeting an unfamiliar Minecraft class or method, use MCModding-MCP to look up version-matched class details, mappings and method signatures. Then confirm the exact target and descriptor in the project's generated sources; documentation/examples from another version are not sufficient for a Mixin target. Minecraft-Wiki-MCP can clarify vanilla behavior, but cannot validate a Mixin target or Java signature.
+
 ## Common mistakes
 
 - Writing a mixin for something Fabric API already has an event for (HUD, ticks, block use,
