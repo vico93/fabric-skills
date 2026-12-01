@@ -176,6 +176,10 @@ If the user needs more than one Minecraft version at once, do not interleave ver
 `if` checks at runtime. Use one git branch per version (simplest) or a preprocessor-based
 multi-version setup (e.g. Stonecutter). Ask the user before introducing the latter.
 
+## MCP research
+
+Use MCModding-MCP to research version-specific Fabric API changes, mappings, class names, signatures and examples. Use Minecraft-Wiki-MCP to compare vanilla behavior across versions when a feature's semantics may have changed. If the target is a snapshot/pre-release or is missing from the MCP index, follow the missing-documentation procedure in `fabric-mcp-research`; never treat the nearest stable example as proof of target compatibility.
+
 ## Common mistakes
 
 - Bumping Minecraft and migrating Yarn -> Mojang in the same step; nothing compiles and the
