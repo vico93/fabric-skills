@@ -44,7 +44,7 @@ The wiki is a gameplay/reference source, **not** a source for Java class names, 
 
 ## Missing documentation, snapshots and pre-releases
 
-An empty MCModding-MCP result does **not** prove that an API or feature does not exist. The index may not yet contain snapshots, pre-releases, release candidates or newly published changes.
+An empty MCModding-MCP result does **not** prove that an API or feature does not exist. The index may not yet contain snapshots, pre-releases, release candidates, a just-released stable version or newly published changes: it is rebuilt from the official Fabric and NeoForge documentation on a schedule (weekly at the time of writing), so it trails both the game release and the documentation itself. Call `get_minecraft_version` (type `all`) to see which versions the local index actually contains before trusting or dismissing a result.
 
 When exact-version documentation is missing:
 

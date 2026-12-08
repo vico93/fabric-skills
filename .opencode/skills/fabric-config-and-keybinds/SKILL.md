@@ -80,6 +80,24 @@ public class ExampleModClient implements ClientModInitializer {
 Pre-1.21.9 category, for reference: pass a string such as `"category.examplemod.main"` as the
 last constructor argument and translate that string.
 
+**26.4: key mapping contexts.** Fabric's 26.4 release post describes an API that registers a
+key mapping together with a context, so mappings meant for different situations do not show
+as conflicts. The built-in contexts are `IN_GAME`, `IN_SCREEN` and `ALL`, and mods can define
+their own. The post's example (not compiled here):
+
+```java
+KeyMappingHelper.registerKeyMapping(
+    new KeyMapping("key.example.action", InputConstants.G, KeyMapping.Category.MISC),
+    KeyMappingContext.IN_GAME
+);
+```
+
+Two things to check in your sources before copying it: whether the single-argument
+registration shown above is still accepted on 26.4 (and which context it implies), and which
+`KeyMapping` constructors exist - the post's example passes the key code directly and a
+`KeyMapping.Category` constant, unlike the `Type`-based constructor and
+`Category.register(...)` used above.
+
 Key binding rules:
 
 - Register once, in `onInitializeClient`, and keep the returned instance.
@@ -261,6 +279,9 @@ Before using key mapping, input, config integration or Mod Menu APIs, consult MC
 
 - Using `KeyBindingHelper`/`KeyBinding`/`wasPressed()` on 26.1+, or `KeyMappingHelper` on
   1.21.x.
+- Assuming the 26.3 registration and constructor forms are unchanged on 26.4+ without
+  checking: Fabric's 26.4 post shows a context-aware overload and a different `KeyMapping`
+  constructor.
 - `if (key.consumeClick())` instead of `while` - presses get lost or delayed.
 - Registering the key mapping inside the tick event or re-registering on every world join.
 - Passing a string category on 1.21.9+ or a `Category` object on older versions.

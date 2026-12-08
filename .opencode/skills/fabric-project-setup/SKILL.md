@@ -363,4 +363,7 @@ Use MCModding-MCP when checking Fabric Loader/API concepts, Loom-era guidance, e
 - Forgetting `processResources` expansion and shipping a jar whose version is literally
   `${version}`.
 - Distributing the `-dev` jar (pre-26.1) instead of the `remapJar` output.
+- Writing registration code (commands, renderers, menu screens, fluids, block sounds) for a
+  26.4+ project from tutorials or model memory: those areas changed in 26.4. Read the
+  "26.3 -> 26.4" section of `fabric-version-porting` first; it applies to new code too.
 - Committing `run/`, `build/`, `.gradle/` or anything containing credentials.

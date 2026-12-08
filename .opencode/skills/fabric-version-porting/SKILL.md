@@ -147,6 +147,67 @@ became `KEYBOARD`, key codes are SDL scancodes, and `org.lwjgl.glfw` imports sto
 `InputConstants.KEY_*` constants). The F1 flag moved from `options.hideGui` to
 `gui.hud.isHidden()`. Expect similar churn in every release and verify in sources.
 
+### 26.3 -> 26.4 (from Fabric's "Fabric for Minecraft 26.4" release post)
+
+Everything in this section is **DOCUMENTED** by that post only (see the evidence labels in
+`fabric-mcp-research`); none of it is SOURCE-VERIFIED here, so confirm each name in your
+generated sources before relying on it. The post lists "several major" changes, not all of
+them: also read NeoForged's 26.4 porting primer (linked from the post). Look up the Loom,
+Gradle, Loader and Fabric API versions for 26.4 on https://fabricmc.net/develop/ as in Step 4;
+do not copy them from a blog post.
+
+**Fabric APIs removed - use the vanilla replacement:**
+
+| Removed | Replacement |
+|---|---|
+| `PoiHelper` | vanilla `PoiTypes#register` |
+| `BlockEntityRendererRegistry` | vanilla `BlockEntityRenderers` |
+| `EntityRendererRegistry` | vanilla `EntityRenderers` |
+| `ArgumentTypeRegistry` | `Registry.register(BuiltInRegistries.COMMAND_ARGUMENT_TYPE, <Identifier>, <ExampleArgument>.TYPE)` |
+
+**Client registries.** Client-only maps became registries, so the register calls now take a
+client registry (sometimes with a cast to `WritableRegistry`). Block entity renderers, entity
+renderers, menu screens, special model renderers and item tint sources all follow this
+pattern; the snippets are in `fabric-client-rendering` ("Registering renderers and screens").
+
+**Commands fail at runtime, not at compile time.** Brigadier argument types and suggestion
+providers still compile inside `.suggests(...)` and `.requires(...)`, but crash when a world
+loads. What the post lists:
+
+- Brigadier argument types have Minecraft equivalents that must be used: `StringArgumentType`
+  -> `StringArgument`, `IntegerArgumentType` -> `IntegerArgument`, `FloatArgumentType` ->
+  `FloatArgument`, `LongArgumentType` -> `LongArgument`.
+- Custom argument types extend `StringRepresentableArgument` and are registered in
+  `BuiltInRegistries.COMMAND_ARGUMENT_TYPE`.
+- `.requires(...)` takes a `PermissionProviderCheck` instead of a
+  `Predicate<CommandSourceStack>`; the vanilla example is
+  `Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS)`.
+- Suggestion providers must be server-only (`SuggestionProviders.serverOnly(...)`) or
+  serialized (a `SerializableCustomSuggestion` whose codec is registered in
+  `BuiltInRegistries.COMMAND_SUGGESTION_TYPE`).
+
+After porting any mod that registers commands, run `runServer` or open a world in `runClient`.
+A passing `build` proves nothing for this change.
+
+**Screens and GUI drawing.** Methods that receive a `GuiGraphicsExtractor` no longer receive
+separate `mouseX`, `mouseY` or `delta` parameters, and GUI render pipelines moved to
+`GuiPipeline` (details in `fabric-client-rendering`).
+
+**Fluids.** `Fluid` is no longer abstract and no longer needs separate flowing and still
+classes; its constructor takes `Fluid.Properties` for behaviour that used to be hardcoded.
+Methods that took a `TagKey<Fluid>` now take a `ResourceKey<Fluid>` or a `Fluid`. Fabric's
+fluid extensions are injected interfaces on `Fluid` and `Fluid.Properties`.
+
+**Sounds and dispensers.** `SoundType` was replaced by the data-driven `BlockSoundSets`
+(looking up sounds needs registry access, usually through a level). Dispense behaviours are
+data-driven: call `.dispensed(...)` on `Item.Properties` and pick a behaviour from
+`DispenseBehaviorIds`.
+
+**New Fabric API features (optional, not needed to port):** key mapping contexts (see
+`fabric-config-and-keybinds`), an Advancement API, a Mod Protocol API, data-driven biome
+modification, and generated event invokers through `EventFactory.create(...)` (events built
+with the older `createArrayBacked` keep working).
+
 ## Step 6 - Fix mixins (they fail at runtime, not compile time)
 
 A mixin whose target moved still compiles. Find them before users do:
@@ -195,3 +256,9 @@ Use MCModding-MCP to research version-specific Fabric API changes, mappings, cla
 - Silently deleting a feature or a mixin that no longer compiles. Report it to the user.
 - Dropping a dependency because "it has no version yet" without asking.
 - Large opportunistic refactors during the port, which make regressions impossible to bisect.
+- Declaring a port to 26.4 finished because `build` passes while the mod registers commands:
+  Brigadier argument types, `.suggests` and `.requires` still compile but crash when a world
+  loads. Run the server or open a world.
+- Registering renderers or menu screens through the removed Fabric registries
+  (`BlockEntityRendererRegistry`, `EntityRendererRegistry`) on 26.4+, because they appear in
+  older tutorials and in model memory.

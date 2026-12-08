@@ -1,6 +1,6 @@
 ---
 name: fabric-client-rendering
-description: Draw things on the Minecraft client with Fabric - HUD elements (HudElementRegistry and the older HUD callbacks), GUI drawing (GuiGraphicsExtractor / GuiGraphics / DrawContext depending on version), text and Components, item tooltips, custom Screens and widgets, and render performance. Use when adding or fixing a HUD overlay, screen, tooltip or any per-frame client drawing code.
+description: Draw things on the Minecraft client with Fabric - HUD elements (HudElementRegistry and the older HUD callbacks), GUI drawing (GuiGraphicsExtractor / GuiGraphics / DrawContext depending on version), text and Components, item tooltips, custom Screens and widgets, block entity / entity renderer and menu screen registration, and render performance. Use when adding or fixing a HUD overlay, screen, renderer registration, tooltip or any per-frame client drawing code.
 ---
 
 # Fabric client rendering
@@ -19,7 +19,8 @@ grep -n "mappings" build.gradle
 
 | Version / mappings | GUI draw class | Screen draw method | Text method | HUD API |
 |---|---|---|---|---|
-| 26.1+ (Mojang, unobfuscated) | `GuiGraphicsExtractor` | `extractRenderState(graphics, mouseX, mouseY, delta)` | `graphics.text(font, ...)` | `HudElementRegistry` |
+| 26.4+ (Mojang, unobfuscated) | `GuiGraphicsExtractor` | `extractRenderState(graphics)` - mouse position and delta come from the extractor (see "Custom screens") | `graphics.text(font, ...)` (as 26.1 - 26.3; check) | `HudElementRegistry` (check the callback signature) |
+| 26.1 - 26.3 (Mojang, unobfuscated) | `GuiGraphicsExtractor` | `extractRenderState(graphics, mouseX, mouseY, delta)` | `graphics.text(font, ...)` | `HudElementRegistry` |
 | 1.21.6 - 1.21.11, Mojang mappings | `GuiGraphics` | `render(graphics, mouseX, mouseY, delta)` | `graphics.drawString(font, ...)` | `HudElementRegistry` |
 | 1.21.6 - 1.21.11, Yarn | `DrawContext` | `render(context, mouseX, mouseY, delta)` | `context.drawText(textRenderer, ...)` | `HudElementRegistry` |
 | 1.21.2 - 1.21.5 | as above for your mappings | `render(...)` | as above | `HudLayerRegistrationCallback` (`HudRenderCallback` deprecated) |
@@ -36,7 +37,8 @@ Then confirm in the actual dependency, because names keep moving (26.2 moved
 Version-matched guides with working code: https://docs.fabricmc.net/develop/rendering/hud (use
 the version selector at the top of the page).
 
-The examples below use the **26.1+ Mojang names**. Translate through the table for older
+The examples below use the **26.1+ Mojang names** and the 26.1 - 26.3 method signatures (26.4
+differences are called out where they apply). Translate through the table for older
 versions; the structure is identical.
 
 ## HUD elements (HudElementRegistry)
@@ -119,6 +121,12 @@ graphics.setTooltipForNextFrame(font, component, mouseX, mouseY);
 graphics.item(stack, x, y);               // item icon (26.x name; older: renderItem / drawItem)
 ```
 
+**26.4: GUI render pipelines moved.** Fabric's 26.4 release post shows them living in
+`GuiPipeline`, for example
+`graphics.blit(GuiPipeline.TEXTURED, texture, x, y, u, v, w, h, texW, texH)`. The
+`RenderPipelines.GUI_TEXTURED` form above is the 26.1 - 26.3 one; check the pipeline constants
+for `blitSprite` and every other draw call in your sources.
+
 **Colors are ARGB since 1.21.6.** `0xFFFFFF` is fully transparent white and renders nothing.
 Use `0xFFFFFFFF`, or wrap RGB with `ARGB.opaque(rgb)`. This is the most common "my text does
 not show up" bug when porting older code.
@@ -183,6 +191,13 @@ public class ExampleScreen extends Screen {
 }
 ```
 
+**26.4:** per Fabric's 26.4 release post, methods that receive a `GuiGraphicsExtractor` no
+longer take separate `mouseX`, `mouseY` or `delta` arguments because the extractor provides
+them, so the override above becomes `public void extractRenderState(GuiGraphicsExtractor graphics)`.
+Look up how to read the mouse position and partial tick from the extractor, and the matching
+`super.extractRenderState(...)` signature, in your generated sources; this skill has not
+verified them.
+
 - Create widgets in `init()`, not in the constructor; `init()` reruns on resize and the
   widget list is cleared each time.
 - Always keep a `parent` and return to it (Mod Menu and options screens rely on this).
@@ -190,6 +205,38 @@ public class ExampleScreen extends Screen {
   network handler or another thread needs `client.execute(() -> ...)`.
 - Prefer vanilla widgets (`Button`, `EditBox`, `CycleButton`, `AbstractSliderButton`) before
   writing custom ones.
+
+## Registering renderers and screens (26.4+)
+
+Before 26.4, block entity renderers and entity renderers were registered through Fabric's
+`BlockEntityRendererRegistry` and `EntityRendererRegistry`. Both were removed: vanilla's
+`BlockEntityRenderers` and `EntityRenderers` replace them, and client-only maps became client
+registries. The snippets below come from Fabric's 26.4 release post and were **not compiled
+here**; confirm the exact generics and casts in your sources.
+
+```java
+// Block entity renderer (note the cast)
+BlockEntityRenderers.register(
+    (WritableRegistry<BlockEntityRendererProvider<?, ?>>) BuiltInClientRegistries.BLOCK_ENTITY_RENDERER,
+    ModBlockEntities.COUNTER_BLOCK_ENTITY, CounterBlockEntityRenderer::new);
+
+// Entity renderer
+EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER,
+    ModEntityTypes.MINI_GOLEM, MiniGolemEntityRenderer::new);
+
+// Menu screen (note the cast)
+MenuScreens.register(
+    (WritableRegistry<MenuScreens.ScreenConstructor<?, ?>>) BuiltInClientRegistries.MENU_SCREEN,
+    ModMenuTypes.UPGRADING_MENU_TYPE, UpgradingScreen::new);
+
+// Special model renderer and item tint source
+Registry.register(BuiltInClientRegistries.SPECIAL_MODEL_RENDERER_TYPE,
+    ExampleMod.id("guidite_shield"), GuiditeShieldSpecialRenderer.Unbaked.MAP_CODEC);
+Registry.register(BuiltInClientRegistries.ITEM_TINT_SOURCE_TYPE,
+    ExampleMod.id("color"), RainTintSource.MAP_CODEC);
+```
+
+Register these from your `ClientModInitializer`, like everything else in this skill.
 
 ## Performance - this code runs every frame
 
@@ -246,6 +293,12 @@ For Fabric rendering APIs, HUD registration, GUI drawing classes and render-stat
   `GuiGraphics` in a 26.1+ project where it is `GuiGraphicsExtractor`.
 - Overriding `render(...)` in a 26.1+ `Screen` - the method is `extractRenderState`; the old
   name compiles only if you also forget `@Override`, then never runs. Always use `@Override`.
+- Keeping the four-argument `extractRenderState(graphics, mouseX, mouseY, delta)` override, or
+  `RenderPipelines.GUI_TEXTURED` in GUI blits, on 26.4+, where Fabric's post documents the
+  one-argument form and `GuiPipeline`.
+- Registering block entity renderers, entity renderers or menu screens through the removed
+  Fabric registries or the old static-map calls on 26.4+ (see "Registering renderers and
+  screens").
 - RGB colors (`0xFFFFFF`) after 1.21.6 -> invisible text and fills.
 - Using deprecated `HudRenderCallback` on 1.21.6+, or a mixin into the vanilla `Gui` class
   for a simple overlay.
